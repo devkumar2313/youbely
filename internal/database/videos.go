@@ -24,22 +24,42 @@ type CreateVideoParams struct {
 }
 
 func (c Client) GetVideos(userID uuid.UUID) ([]Video, error) {
-	query := `
-	SELECT
-		id,
-		created_at,
-		updated_at,
-		title,
-		description,
-		thumbnail_url,
-		video_url,
-		user_id
-	FROM videos
-	WHERE user_id = ?
-	ORDER BY created_at DESC
-	`
+	var rows *sql.Rows
+	var err error
 
-	rows, err := c.db.Query(query, userID)
+	if userID == uuid.Nil {
+		// No filter — return all videos
+		query := `
+		SELECT
+			id,
+			created_at,
+			updated_at,
+			title,
+			description,
+			thumbnail_url,
+			video_url,
+			user_id
+		FROM videos
+		ORDER BY created_at DESC
+		`
+		rows, err = c.db.Query(query)
+	} else {
+		query := `
+		SELECT
+			id,
+			created_at,
+			updated_at,
+			title,
+			description,
+			thumbnail_url,
+			video_url,
+			user_id
+		FROM videos
+		WHERE user_id = ?
+		ORDER BY created_at DESC
+		`
+		rows, err = c.db.Query(query, userID)
+	}
 	if err != nil {
 		return nil, err
 	}
